@@ -6,14 +6,63 @@ import OnchainProgress from "../components/chain/OnchainProgress";
 import { CONTRACTS, explorerAddressUrl } from "../constants/chain";
 import { getModuleStatus, isCompletedOnchain, moduleCode } from "../lib/format";
 import { mockChainState, mockModules, mockUser } from "../mocks/data";
+import { useOutletContext } from "react-router-dom";
+import { useEffect } from "react";
+import { api } from "../lib/axios";
+import { useState } from "react";
+import { Contract } from "ethers";
+import { readProvider } from "../lib/ethers";
+import { ABI } from "../constants/abi.js";
 
 export default function Certificate() {
+  const { user } = useOutletContext()
+  const [modules, setModules] = useState([]);
+  const [completeMask, setCompleteMask] = useState();
+  const [tokenId, setTokenId] = useState(0);
+  const [issuedAt, setIssuedAt] = useState(0)
   // TODO: đọc qua readProvider (không cần kết nối ví) cho user.wallet_address:
   //       certificate.certificateOf(address), issuedAt(tokenId) & tracker.completeMask(address)
-  const user = mockUser;
-  const { completeMask, certificate } = mockChainState;
-  const modules = mockModules;
-  const hasCertificate = Number(certificate.tokenId) > 0;
+  
+  useEffect(() => {
+    async function getModules() {
+      try {
+        const { data } = await api.get("/modules");
+        setModules(data.modules);
+      } catch (error) {
+        console.log(error);
+      }
+    }
+    getModules();
+  }, []);
+
+  useEffect(() => {
+    if (!user.wallet_address) return;
+    async function getChainState() {
+      try {
+        const tracker = new Contract(
+          CONTRACTS.tracker,
+          ABI.tracker,
+          readProvider,
+        );
+        const certificate = new Contract(
+          CONTRACTS.certificate,
+          ABI.certificate,
+          readProvider,
+        );
+        const mask = await tracker.completeMask(user.wallet_address);
+        const id = await certificate.certificateOf(user.wallet_address);
+        const issued = await certificate.issuedAt(id)
+        setIssuedAt(issued);
+        setTokenId(Number(id));
+        setCompleteMask(Number(mask));
+      } catch (error) {
+        console.log(error);
+      }
+    }
+    getChainState();
+  }, [user.wallet_address]);
+  
+  const hasCertificate = tokenId > 0;
   const remaining = modules.filter((m) => !isCompletedOnchain(completeMask, m.id));
 
   return (
@@ -43,8 +92,8 @@ export default function Certificate() {
           <CertificateCard
             recipient={user.username}
             address={user.wallet_address}
-            tokenId={certificate.tokenId}
-            issuedAt={certificate.issuedAt}
+            tokenId={tokenId}
+            issuedAt={issuedAt}
             locked={!hasCertificate}
             lockedText={`Ghi on-chain thêm ${remaining.length} module để mở khoá`}
           />
