@@ -1,35 +1,78 @@
 import { ConnectButton } from "@rainbow-me/rainbowkit";
 import { useAccount } from "wagmi";
-import { BadgeCheck, KeyRound, Link2, Mail, MessageSquareText, PenLine, ShieldCheck, TriangleExclamationPoint, User, Wallet } from "lucide-react";
-import { Address, Alert, Badge, Button, Card, CodeBlock, Timeline, TimelineItem } from "../components/ui";
+import {
+  BadgeCheck,
+  KeyRound,
+  Link2,
+  Mail,
+  MessageSquareText,
+  PenLine,
+  ShieldCheck,
+  TriangleExclamationPoint,
+  User,
+  Wallet,
+} from "lucide-react";
+import {
+  Address,
+  Alert,
+  Badge,
+  Button,
+  Card,
+  CodeBlock,
+  Timeline,
+  TimelineItem,
+} from "../components/ui";
 import { CHALLENGE_TTL_MIN } from "../constants/app";
 import { CURRENT_CHAIN, explorerAddressUrl } from "../constants/chain";
 import { useSigner } from "../hooks/useSigner";
 import { initials } from "../lib/format";
 import { mockChallenge, mockUser } from "../mocks/data";
+import { useOutletContext } from "react-router-dom";
+import { api } from "../lib/axios";
+import { useState } from "react";
+import { useEffect } from "react";
+import { getErrorMessage } from "../constants/errors";
 
 /**
  * Liên kết ví: kết nối (RainbowKit) → GET /api/me/wallet/challenge → signer.signMessage → POST /api/me/wallet { address, signature }
  * linkStep: 0 = chưa có signer, 1 = đã kết nối, 2 = đã có thông điệp, 4 = hoàn tất
  */
 export default function Profile() {
-  const user = mockUser; // TODO: GET /api/me
+  const [challenge, setChallenge] = useState(null);
+  const [linked, setLinked] = useState(false);
+  const [error, setError] = useState(null);
+
+  const { user } = useOutletContext();
   const { address: connectedAddress } = useAccount();
   const signer = useSigner(); // có khi ví đã kết nối & đúng mạng
 
-  // TODO: thay bằng state thật
-  const challenge = signer ? mockChallenge.message : null; // GET /api/me/wallet/challenge → { message }
-  const linked = false; // true sau khi POST /api/me/wallet thành công
-  const error = null; // vd. getErrorMessage("signature_mismatch")
-
-  // TODO: GET /api/me/wallet/challenge → { message }
-  function handleGetChallenge() {}
-  // TODO: const signature = await signer.signMessage(challenge)
-  //       → POST /api/me/wallet { address: connectedAddress, signature }
-  function handleSignAndLink() {}
+  //GET /api/me/wallet/challenge → { message }
+  async function handleGetChallenge() {
+    setError(null);
+    try {
+      const { data } = await api.get("/me/wallet/challenge");
+      setChallenge(data.message);
+    } catch (err) {
+      setError(getErrorMessage(err.response?.data?.error));
+    }
+  }
+  //POST /api/me/wallet -> link wallet
+  async function handleSignAndLink() {
+    setError(null);
+    try {
+      const signature = await signer.signMessage(challenge)
+      const { data } = await api.post("/me/wallet", {address: connectedAddress, signature});
+      console.log(data)
+    } catch (err) {
+      setError(getErrorMessage(err.response?.data?.error));
+    } finally {
+      setLinked(true)
+    }
+  }
 
   const linkStep = !signer ? 0 : !challenge ? 1 : !linked ? 2 : 4;
-  const itemStatus = (i) => (i < linkStep ? "done" : i === linkStep ? "current" : "upcoming");
+  const itemStatus = (i) =>
+    i < linkStep ? "done" : i === linkStep ? "current" : "upcoming";
 
   return (
     <>
@@ -37,7 +80,9 @@ export default function Profile() {
         <div>
           <p className="eyebrow">Tài khoản</p>
           <h1 className="page-title">Ví & hồ sơ</h1>
-          <p className="page-subtitle">Quản lý thông tin tài khoản và ví dùng để nhận chứng nhận on-chain.</p>
+          <p className="page-subtitle">
+            Quản lý thông tin tài khoản và ví dùng để nhận chứng nhận on-chain.
+          </p>
         </div>
       </div>
 
@@ -52,7 +97,9 @@ export default function Profile() {
                 <h2 className="profile-name">{user.username}</h2>
                 <p className="muted text-sm">{user.email}</p>
               </div>
-              <Badge tone={user.role === "admin" ? "chain" : "primary"}>{user.role === "admin" ? "Quản trị viên" : "Học viên"}</Badge>
+              <Badge tone={user.role === "admin" ? "chain" : "primary"}>
+                {user.role === "admin" ? "Quản trị viên" : "Học viên"}
+              </Badge>
             </div>
             <hr className="divider my-20" />
             <dl className="kv">
@@ -77,15 +124,24 @@ export default function Profile() {
             </dl>
           </Card>
 
-          <Card title="Ví đã liên kết" subtitle="Chứng nhận và chứng chỉ được ghi cho địa chỉ này">
+          <Card
+            title="Ví đã liên kết"
+            subtitle="Chứng nhận và chứng chỉ được ghi cho địa chỉ này"
+          >
             {user.wallet_address ? (
               <div className="linked-wallet">
                 <span className="icon-tile icon-tile-success">
                   <BadgeCheck size={20} aria-hidden="true" />
                 </span>
                 <div className="grow stack" style={{ "--gap": "6px" }}>
-                  <Address value={user.wallet_address} full explorerUrl={explorerAddressUrl(user.wallet_address)} />
-                  <span className="text-sm muted">Đã xác minh quyền sở hữu bằng chữ ký · {CURRENT_CHAIN.name}</span>
+                  <Address
+                    value={user.wallet_address}
+                    full
+                    explorerUrl={explorerAddressUrl(user.wallet_address)}
+                  />
+                  <span className="text-sm muted">
+                    Đã xác minh quyền sở hữu bằng chữ ký · {CURRENT_CHAIN.name}
+                  </span>
                 </div>
               </div>
             ) : (
@@ -95,15 +151,22 @@ export default function Profile() {
                 </span>
                 <div className="grow">
                   <div className="fw-600">Chưa liên kết ví</div>
-                  <span className="text-sm muted">Làm theo các bước bên cạnh để liên kết.</span>
+                  <span className="text-sm muted">
+                    Làm theo các bước bên cạnh để liên kết.
+                  </span>
                 </div>
               </div>
             )}
           </Card>
 
-          <Alert tone="warning" icon={ShieldCheck} title="ChainAware không bao giờ hỏi seed phrase">
-            Liên kết ví chỉ cần ký một thông điệp văn bản — không tốn gas, không cấp quyền gì. Nếu bất kỳ trang nào yêu cầu seed phrase
-            hay private key, đó là lừa đảo.
+          <Alert
+            tone="warning"
+            icon={ShieldCheck}
+            title="ChainAware không bao giờ hỏi seed phrase"
+          >
+            Liên kết ví chỉ cần ký một thông điệp văn bản — không tốn gas, không
+            cấp quyền gì. Nếu bất kỳ trang nào yêu cầu seed phrase hay private
+            key, đó là lừa đảo.
           </Alert>
         </div>
 
@@ -134,7 +197,11 @@ export default function Profile() {
               ) : (
                 linkStep === 1 && (
                   <div>
-                    <Button variant="secondary" icon={MessageSquareText} onClick={handleGetChallenge}>
+                    <Button
+                      variant="secondary"
+                      icon={MessageSquareText}
+                      onClick={handleGetChallenge}
+                    >
                       Lấy thông điệp
                     </Button>
                   </div>
@@ -151,16 +218,31 @@ export default function Profile() {
               {linkStep === 2 && (
                 <>
                   <div className="text-sm muted row" style={{ "--gap": "6px" }}>
-                    Địa chỉ sẽ liên kết: <Address value={connectedAddress} chars={6} />
+                    Địa chỉ sẽ liên kết:{" "}
+                    <Address value={connectedAddress} chars={6} />
                   </div>
                   <ul className="check-list text-sm muted">
                     <li>
-                      <ShieldCheck size={16} className="success-icon" aria-hidden="true" />
-                      <span>Loại yêu cầu: personal_sign (ký văn bản) — an toàn nếu nội dung rõ ràng.</span>
+                      <ShieldCheck
+                        size={16}
+                        className="success-icon"
+                        aria-hidden="true"
+                      />
+                      <span>
+                        Loại yêu cầu: personal_sign (ký văn bản) — an toàn nếu
+                        nội dung rõ ràng.
+                      </span>
                     </li>
                     <li>
-                      <TriangleExclamationPoint size={16} className="warning-icon" aria-hidden="true" />
-                      <span>Từ chối nếu ví hiển thị eth_sign, approve hoặc yêu cầu gửi giao dịch.</span>
+                      <TriangleExclamationPoint
+                        size={16}
+                        className="warning-icon"
+                        aria-hidden="true"
+                      />
+                      <span>
+                        Từ chối nếu ví hiển thị eth_sign, approve hoặc yêu cầu
+                        gửi giao dịch.
+                      </span>
                     </li>
                   </ul>
                   {error && <Alert tone="danger">{error}</Alert>}
@@ -173,9 +255,17 @@ export default function Profile() {
               )}
             </TimelineItem>
 
-            <TimelineItem index={4} status={linkStep >= 4 ? "done" : "upcoming"} title="Hoàn tất">
+            <TimelineItem
+              index={4}
+              status={linkStep >= 4 ? "done" : "upcoming"}
+              title="Hoàn tất"
+            >
               {linkStep >= 4 && (
-                <Alert tone="success" icon={Link2} title="Đã liên kết ví thành công">
+                <Alert
+                  tone="success"
+                  icon={Link2}
+                  title="Đã liên kết ví thành công"
+                >
                   Bạn có thể nhận chứng nhận on-chain cho các module đã đạt.
                 </Alert>
               )}

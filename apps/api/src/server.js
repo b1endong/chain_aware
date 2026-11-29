@@ -19,7 +19,12 @@ const db = new pg.Pool({
 
 const app = express();
 app.use(helmet());
-app.use(cors());
+app.use(
+  cors({
+    origin: "http://localhost:5173", // chỉ cho phép web của bạn
+    credentials: true,               // cho phép gửi và nhận cookie
+  })
+);
 app.use(cookieParser());
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
