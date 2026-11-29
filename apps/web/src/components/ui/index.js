@@ -7,6 +7,5 @@ export { default as CodeBlock } from "./CodeBlock";
 export { default as ProgressBar } from "./ProgressBar";
 export { default as ScoreRing } from "./ScoreRing";
 export { default as StatTile } from "./StatTile";
-export { default as Stepper } from "./Stepper";
 export { default as TextField } from "./TextField";
 export { Timeline, TimelineItem } from "./Timeline";

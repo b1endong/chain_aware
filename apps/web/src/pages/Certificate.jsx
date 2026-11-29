@@ -8,8 +8,8 @@ import { getModuleStatus, isCompletedOnchain, moduleCode } from "../lib/format";
 import { mockChainState, mockModules, mockUser } from "../mocks/data";
 
 export default function Certificate() {
-  // TODO: đọc SoulboundCertificate.certificateOf(address), issuedAt(tokenId), locked(tokenId)
-  //       và CompleteTracker.completeMask(address)
+  // TODO: đọc qua readProvider (không cần kết nối ví) cho user.wallet_address:
+  //       certificate.certificateOf(address), issuedAt(tokenId) & tracker.completeMask(address)
   const user = mockUser;
   const { completeMask, certificate } = mockChainState;
   const modules = mockModules;

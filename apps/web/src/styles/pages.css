@@ -1401,18 +1401,6 @@
   font-weight: 600;
   color: var(--warning-text);
 }
-.code-snippet {
-  margin: 0;
-  padding: 14px 16px;
-  border-radius: var(--radius);
-  background: var(--hero-bg);
-  font-family: var(--font-mono);
-  font-size: 12.5px;
-  line-height: 1.7;
-  color: #c9d3ea;
-  white-space: pre;
-  overflow-x: auto;
-}
 .tx-list {
   margin: 12px 0 0;
   padding: 0;

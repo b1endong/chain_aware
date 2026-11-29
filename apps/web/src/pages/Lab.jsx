@@ -1,7 +1,9 @@
-import { Coins, Droplet, ExternalLink, Infinity as InfinityIcon, ShieldCheck, ShieldX, TriangleExclamationPoint, Undo2 } from "lucide-react";
-import { Address, Alert, Badge, Button, Card, TextField } from "../components/ui";
+import { ConnectButton } from "@rainbow-me/rainbowkit";
+import { Coins, Droplet, ExternalLink, Infinity as InfinityIcon, ShieldCheck, ShieldX, TriangleExclamationPoint, Undo2, Wallet } from "lucide-react";
+import { Address, Alert, Badge, Button, Card, CodeBlock, TextField } from "../components/ui";
 import { FAUCET_AMOUNT, TOKEN_SYMBOL } from "../constants/app";
-import { CONTRACTS, explorerAddressUrl, explorerTxUrl } from "../constants/chain";
+import { CONTRACTS, CURRENT_CHAIN, explorerAddressUrl, explorerTxUrl } from "../constants/chain";
+import { useSigner } from "../hooks/useSigner";
 import { formatNumber, shortHash } from "../lib/format";
 import { mockLab } from "../mocks/data";
 
@@ -11,17 +13,21 @@ token.transferFrom(victim, attacker, all);
 // → rút sạch số dư, không cần thêm chữ ký nào`;
 
 export default function Lab() {
-  // TODO: đọc TestToken.balanceOf(address) & allowance(address, CONTRACTS.sink)
+  const signer = useSigner(); // 3 bước dưới đều là giao dịch ghi → cần ví
+
+  // TODO: đọc qua readProvider (không cần ví) cho address từ useAccount():
+  //       token.balanceOf(address) & token.allowance(address, CONTRACTS.sink)
   const { balance, allowance, transactions } = mockLab;
   const isUnlimited = allowance === "unlimited";
   const hasAllowance = isUnlimited || Number(allowance) > 0;
   const approveAmount = "100"; // TODO: state của ô nhập số lượng
 
-  // TODO: tokenContract.faucet()
+  // const token = new Contract(CONTRACTS.token, tokenAbi, signer)
+  // TODO: token.faucet()
   function handleFaucet() {}
-  // TODO: tokenContract.approve(CONTRACTS.sink, parseUnits(amount, 18))
+  // TODO: token.approve(CONTRACTS.sink, parseUnits(amount, 18))
   function handleApprove() {}
-  // TODO: tokenContract.approve(CONTRACTS.sink, 0)
+  // TODO: token.approve(CONTRACTS.sink, 0)
   function handleRevoke() {}
 
   return (
@@ -46,6 +52,19 @@ export default function Lab() {
         trị thật.
       </Alert>
 
+      {!signer && (
+        <Alert
+          tone="info"
+          icon={Wallet}
+          title="Kết nối ví để bắt đầu"
+          className="mb-24"
+          action={<ConnectButton label="Kết nối ví" showBalance={false} />}
+        >
+          Mỗi bước là một giao dịch thật trên {CURRENT_CHAIN.name}, cần ví và một ít {CURRENT_CHAIN.nativeCurrency.symbol} làm phí
+          gas.
+        </Alert>
+      )}
+
       <div className="grid grid-3 lab-grid">
         {/* Bước 1 */}
         <Card className="lab-step">
@@ -61,7 +80,7 @@ export default function Lab() {
             </div>
           </div>
           <div className="lab-step-foot">
-            <Button block variant="secondary" icon={Droplet} onClick={handleFaucet}>
+            <Button block variant="secondary" icon={Droplet} onClick={handleFaucet} disabled={!signer}>
               Nhận {formatNumber(FAUCET_AMOUNT)} {TOKEN_SYMBOL}
             </Button>
           </div>
@@ -115,7 +134,7 @@ export default function Lab() {
           </div>
 
           <div className="lab-step-foot">
-            <Button block icon={Coins} onClick={handleApprove}>
+            <Button block icon={Coins} onClick={handleApprove} disabled={!signer}>
               Approve {approveAmount} {TOKEN_SYMBOL}
             </Button>
           </div>
@@ -153,7 +172,7 @@ export default function Lab() {
             )}
           </div>
           <div className="lab-step-foot">
-            <Button block variant="danger-soft" icon={Undo2} onClick={handleRevoke} disabled={!hasAllowance}>
+            <Button block variant="danger-soft" icon={Undo2} onClick={handleRevoke} disabled={!signer || !hasAllowance}>
               Thu hồi approval
             </Button>
           </div>
@@ -163,7 +182,7 @@ export default function Lab() {
       <div className="grid grid-2 mt-24">
         <Card title="Điều kẻ tấn công thật làm được" subtitle="Minh hoạ từ bài test Drainer trong repo">
           <div className="stack" style={{ "--gap": "14px" }}>
-            <pre className="code-snippet">{DRAINER_SNIPPET}</pre>
+            <CodeBlock label="Drainer.sol" value={DRAINER_SNIPPET} className="codeblock-code" />
             <ul className="check-list text-sm muted">
               <li>
                 <ShieldX size={16} className="danger-icon" aria-hidden="true" />

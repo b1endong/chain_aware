@@ -1,5 +1,5 @@
 // Thông báo lỗi tiếng Việt cho mã lỗi từ API ({ error: "..." }) và custom error của contract.
-// Dùng: getErrorMessage(err.error) hoặc getErrorMessage(decodedRevert.name)
+// Dùng: getErrorMessage(err.error) hoặc getErrorMessage(err.revert?.name ?? err.code) với lỗi từ ethers
 
 export const API_ERRORS = {
   bad_request: "Thiếu thông tin bắt buộc. Vui lòng kiểm tra lại.",
@@ -26,10 +26,9 @@ export const CONTRACT_ERRORS = {
   // SoulboundCertificate
   Soulbound: "Chứng chỉ Soulbound không thể chuyển nhượng hay phê duyệt.",
   AlreadyCertified: "Ví này đã có chứng chỉ.",
-  // Ví
+  // ethers: err.code khi người dùng bấm từ chối trong ví.
+  // (Thiếu ví / sai mạng do RainbowKit xử lý ngay trên ConnectButton.)
   ACTION_REJECTED: "Bạn đã từ chối yêu cầu trong ví.",
-  WRONG_NETWORK: "Ví đang ở sai mạng. Hãy chuyển sang đúng mạng.",
-  NO_WALLET: "Không tìm thấy ví trình duyệt. Hãy cài MetaMask hoặc Ronin Wallet.",
 };
 
 export function getErrorMessage(code) {

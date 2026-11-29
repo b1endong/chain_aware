@@ -1,31 +1,34 @@
-import { BadgeCheck, KeyRound, Link2, Mail, MessageSquareText, PenLine, Plug, ShieldCheck, TriangleExclamationPoint, User, Wallet } from "lucide-react";
+import { ConnectButton } from "@rainbow-me/rainbowkit";
+import { useAccount } from "wagmi";
+import { BadgeCheck, KeyRound, Link2, Mail, MessageSquareText, PenLine, ShieldCheck, TriangleExclamationPoint, User, Wallet } from "lucide-react";
 import { Address, Alert, Badge, Button, Card, CodeBlock, Timeline, TimelineItem } from "../components/ui";
 import { CHALLENGE_TTL_MIN } from "../constants/app";
 import { CURRENT_CHAIN, explorerAddressUrl } from "../constants/chain";
+import { useSigner } from "../hooks/useSigner";
 import { initials } from "../lib/format";
-import { mockChainState, mockChallenge, mockUser } from "../mocks/data";
+import { mockChallenge, mockUser } from "../mocks/data";
 
 /**
- * Liên kết ví: kết nối ví → GET /api/me/wallet/challenge → personal_sign(message) → POST /api/me/wallet { address, signature }
- * linkStep: 0 = chưa kết nối ví, 1 = đã kết nối, 2 = đã có thông điệp, 3 = đã ký, 4 = hoàn tất
+ * Liên kết ví: kết nối (RainbowKit) → GET /api/me/wallet/challenge → signer.signMessage → POST /api/me/wallet { address, signature }
+ * linkStep: 0 = chưa có signer, 1 = đã kết nối, 2 = đã có thông điệp, 4 = hoàn tất
  */
 export default function Profile() {
+  const user = mockUser; // TODO: GET /api/me
+  const { address: connectedAddress } = useAccount();
+  const signer = useSigner(); // có khi ví đã kết nối & đúng mạng
+
   // TODO: thay bằng state thật
-  const user = mockUser;
-  const linkStep = 2;
-  const connectedAddress = linkStep >= 1 ? mockChainState.connectedAddress : null; // địa chỉ ví trong trình duyệt
-  const challenge = linkStep >= 2 ? mockChallenge.message : null;
+  const challenge = signer ? mockChallenge.message : null; // GET /api/me/wallet/challenge → { message }
+  const linked = false; // true sau khi POST /api/me/wallet thành công
   const error = null; // vd. getErrorMessage("signature_mismatch")
 
-  // TODO: yêu cầu eth_requestAccounts, kiểm tra chainId
-  function handleConnect() {}
   // TODO: GET /api/me/wallet/challenge → { message }
   function handleGetChallenge() {}
-  // TODO: signer.signMessage(message) → POST /api/me/wallet { address, signature }
+  // TODO: const signature = await signer.signMessage(challenge)
+  //       → POST /api/me/wallet { address: connectedAddress, signature }
   function handleSignAndLink() {}
-  // TODO: ngắt kết nối ví trong ứng dụng (không ảnh hưởng ví đã liên kết trên server)
-  function handleDisconnect() {}
 
+  const linkStep = !signer ? 0 : !challenge ? 1 : !linked ? 2 : 4;
   const itemStatus = (i) => (i < linkStep ? "done" : i === linkStep ? "current" : "upcoming");
 
   return (
@@ -109,21 +112,15 @@ export default function Profile() {
           subtitle="Chứng minh bạn sở hữu ví bằng chữ ký personal_sign"
         >
           <Timeline>
-            <TimelineItem index={1} status={itemStatus(0)} title="Kết nối ví" description="MetaMask, Ronin Wallet hoặc ví EVM khác.">
-              {connectedAddress ? (
-                <div className="row">
-                  <Address value={connectedAddress} chars={6} />
-                  <Button size="sm" variant="ghost" icon={Plug} onClick={handleDisconnect}>
-                    Ngắt kết nối
-                  </Button>
-                </div>
-              ) : (
-                <div>
-                  <Button icon={Wallet} onClick={handleConnect}>
-                    Kết nối ví
-                  </Button>
-                </div>
-              )}
+            <TimelineItem
+              index={1}
+              status={itemStatus(0)}
+              title="Kết nối ví"
+              description={`Ronin Wallet, MetaMask hoặc ví EVM khác, trên mạng ${CURRENT_CHAIN.name}.`}
+            >
+              <div>
+                <ConnectButton label="Kết nối ví" showBalance={false} />
+              </div>
             </TimelineItem>
 
             <TimelineItem
@@ -153,6 +150,9 @@ export default function Profile() {
             >
               {linkStep === 2 && (
                 <>
+                  <div className="text-sm muted row" style={{ "--gap": "6px" }}>
+                    Địa chỉ sẽ liên kết: <Address value={connectedAddress} chars={6} />
+                  </div>
                   <ul className="check-list text-sm muted">
                     <li>
                       <ShieldCheck size={16} className="success-icon" aria-hidden="true" />

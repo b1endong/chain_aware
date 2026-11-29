@@ -69,55 +69,6 @@
   gap: 10px;
   margin-left: auto;
 }
-.network-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 32px;
-  padding: 0 12px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-muted);
-  white-space: nowrap;
-}
-.network-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--success);
-  box-shadow: 0 0 0 3px var(--success-soft);
-}
-.network-badge.is-wrong .network-dot {
-  background: var(--danger);
-  box-shadow: 0 0 0 3px var(--danger-soft);
-}
-.wallet-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 32px;
-  padding: 0 12px;
-  border: 1px solid var(--border-strong);
-  border-radius: 999px;
-  background: var(--surface);
-  font-family: var(--font-mono);
-  font-size: 13px;
-  color: var(--text);
-  white-space: nowrap;
-  text-decoration: none !important;
-}
-.wallet-chip:hover {
-  background: var(--surface-2);
-}
-.wallet-chip-dot {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: conic-gradient(from 90deg, #4d71f2, #8a6cf7, #2fb37f, #4d71f2);
-}
 .user-chip {
   display: flex;
   align-items: center;
@@ -159,7 +110,7 @@
   font-size: 22px;
 }
 
-/* Container tối đa 1180px không đủ chỗ cho 5 mục menu + mạng + ví + tên,
+/* Container tối đa 1180px không đủ chỗ cho 5 mục menu + nút ví + tên,
    nên tên người dùng chỉ hiện khi menu đã xuống hàng riêng (≤ 1024px) */
 .user-meta {
   display: none;
@@ -190,11 +141,6 @@
     scrollbar-width: none;
   }
   .app-header .nav::-webkit-scrollbar {
-    display: none;
-  }
-}
-@media (max-width: 560px) {
-  .network-badge {
     display: none;
   }
 }

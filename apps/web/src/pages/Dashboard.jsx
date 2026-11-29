@@ -1,16 +1,16 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, Award, Blocks, CircleCheck, FlaskConical, Target, Wallet } from "lucide-react";
-import { Alert, Button, Card, StatTile, Address } from "../components/ui";
+import { Alert, Button, Card, StatTile } from "../components/ui";
 import ModuleCard from "../components/module/ModuleCard";
 import OnchainProgress from "../components/chain/OnchainProgress";
 import { MODULE_COUNT } from "../constants/app";
-import { explorerAddressUrl } from "../constants/chain";
 import { isCompletedOnchain } from "../lib/format";
 import { mockChainState, mockModules, mockUser } from "../mocks/data";
 
 export default function Dashboard() {
   // TODO: GET /api/me, GET /api/modules ({ module: [...] }),
-  //       đọc CompleteTracker.completeMask(address) & SoulboundCertificate.certificateOf(address)
+  //       đọc qua readProvider (không cần kết nối ví) cho user.wallet_address:
+  //       tracker.completeMask(address) & certificate.certificateOf(address)
   const user = mockUser;
   const modules = mockModules;
   const { completeMask, certificate } = mockChainState;
@@ -81,24 +81,6 @@ export default function Dashboard() {
         <aside className="stack sticky-aside">
           <Card title="Tiến độ on-chain" subtitle="CompleteTracker.completeMask">
             <OnchainProgress completeMask={completeMask} />
-          </Card>
-
-          <Card
-            title="Ví đã liên kết"
-            actions={
-              <Link to="/profile" className="text-sm">
-                Quản lý
-              </Link>
-            }
-          >
-            {user.wallet_address ? (
-              <div className="stack" style={{ "--gap": "10px" }}>
-                <Address value={user.wallet_address} chars={6} explorerUrl={explorerAddressUrl(user.wallet_address)} />
-                <p className="text-sm muted">Chứng nhận & chứng chỉ sẽ được ghi cho địa chỉ này.</p>
-              </div>
-            ) : (
-              <p className="text-sm muted">Chưa có ví nào được liên kết.</p>
-            )}
           </Card>
 
           <Link to="/certificate" className="card cert-teaser">

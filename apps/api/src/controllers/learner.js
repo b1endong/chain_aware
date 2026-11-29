@@ -27,7 +27,7 @@ export function learnerController(db){
         const moduleId = req.params.moduleId
         // Lấy module theo Id
         const {rows: [module]} = await db.query(
-            `SELECT id, slug, title, iso27001, soc2 FROM modules
+            `SELECT id, slug, title, body_md, iso27001, soc2 FROM modules
             WHERE id = $1`, [moduleId]
         )
         if (!module) return res.status(404).json({ error: "not_found" });
@@ -74,7 +74,7 @@ export function learnerController(db){
 
         const graded = await scoringQuiz(db, moduleId, answers)
         // console.log(graded)
-        const attemptId = attemptResults(db, req.user.id, moduleId, graded)
+        const attemptId = await attemptResults(db, req.user.id, moduleId, graded)
 
         res.json({ attemptId, score: graded.score, passed: graded.passed, results: graded.results });
         

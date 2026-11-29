@@ -168,10 +168,6 @@ code,
   text-transform: uppercase;
   color: var(--primary-text);
 }
-.break-all {
-  word-break: break-all;
-}
-
 .sr-only {
   position: absolute;
   width: 1px;
@@ -187,12 +183,6 @@ code,
 @keyframes spin {
   to {
     transform: rotate(360deg);
-  }
-}
-
-@keyframes pulse {
-  50% {
-    opacity: 0.45;
   }
 }
 

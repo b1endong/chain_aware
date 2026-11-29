@@ -96,10 +96,9 @@ export const mockChallenge = {
   message: `ChainAware liên kết ví với tài khoản ${mockUser.id}\nNonce: 3f9a7c1e5b2d48a6904e1f7c3a5b9d2e`,
 };
 
-// Trạng thái đọc từ contract (CompleteTracker.completeMask, SoulboundCertificate.certificateOf / issuedAt)
+// Trạng thái đọc từ contract bằng readProvider (CompleteTracker.completeMask, SoulboundCertificate.certificateOf / issuedAt).
+// Ví đang kết nối & chainId không mock — lấy thật từ RainbowKit/wagmi (useAccount).
 export const mockChainState = {
-  connectedAddress: mockUser.wallet_address, // địa chỉ ví đang kết nối trong trình duyệt
-  chainId: 202601,
   completeMask: 0b001, // module 01 đã ghi on-chain. Thử 0b111 để xem trạng thái đủ 3 module
   certificate: {
     tokenId: 0, // certificateOf(learner) — 0 nghĩa là chưa có. Thử 12 để xem chứng chỉ đã mint
@@ -108,7 +107,7 @@ export const mockChainState = {
   lastTxHash: "0x5c1e9a4b7d2f80e3c6a9b1d4f7e2a5c8b0d3f6e9a2c5b8d1f4e7a0c3b6d9f2e5",
 };
 
-// Phòng thực hành (TestToken.balanceOf / allowance(user, sink))
+// Phòng thực hành (TestToken.balanceOf / allowance(address ví đang kết nối, sink))
 export const mockLab = {
   balance: "1000",
   allowance: "100", // "unlimited" khi allowance = type(uint256).max

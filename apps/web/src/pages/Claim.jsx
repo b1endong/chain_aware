@@ -1,10 +1,12 @@
 import { Link, useParams } from "react-router-dom";
+import { ConnectButton } from "@rainbow-me/rainbowkit";
 import { ArrowLeft, Award, Blocks, CircleCheck, Clock, ExternalLink, ShieldCheck, Signature, Wallet } from "lucide-react";
 import { Address, Alert, Button, Card, CodeBlock, Timeline, TimelineItem } from "../components/ui";
 import ModuleStepper from "../components/module/ModuleStepper";
 import OnchainProgress from "../components/chain/OnchainProgress";
 import { ATTESTATION_TTL_MIN, MODULE_COUNT } from "../constants/app";
 import { CONTRACTS, CURRENT_CHAIN, EIP712_DOMAIN, explorerAddressUrl, explorerTxUrl } from "../constants/chain";
+import { useSigner } from "../hooks/useSigner";
 import { formatCountdown, formatDateTime, moduleCode, shortHash } from "../lib/format";
 import { mockAttestation, mockChainState, mockGetModule, mockModules, mockUser } from "../mocks/data";
 
@@ -14,6 +16,7 @@ import { mockAttestation, mockChainState, mockGetModule, mockModules, mockUser }
  */
 export default function Claim() {
   const { moduleId } = useParams();
+  const signer = useSigner(); // ghi on-chain cần ví (undefined khi chưa kết nối / sai mạng)
 
   // TODO: thay bằng state thật
   const status = "issued";
@@ -22,7 +25,7 @@ export default function Claim() {
   const user = mockUser;
   const attestation = status === "idle" ? null : mockAttestation; // response của POST /api/modules/:id/attestation
   const txHash = status === "pending" || status === "confirmed" ? mockChainState.lastTxHash : null;
-  const completeMask = mockChainState.completeMask;
+  const completeMask = mockChainState.completeMask; // TODO: tracker.completeMask(learner) qua readProvider
   const willMintCertificate = (completeMask | (1 << module.id)) === (1 << MODULE_COUNT) - 1;
   const error = null; // vd. getErrorMessage("Expired")
   // TODO: secondsLeft = completion.deadline - now (cập nhật mỗi giây bằng setInterval)
@@ -33,7 +36,7 @@ export default function Claim() {
 
   // TODO: POST /api/modules/:moduleId/attestation → { completion, signature }
   function handleRequestAttestation() {}
-  // TODO: tracker.submit(completion, signature) bằng ví (ethers / viem), chờ receipt
+  // TODO: new Contract(CONTRACTS.tracker, trackerAbi, signer).submit(completion, signature) → tx.wait()
   function handleSubmitOnchain() {}
 
   const step = { idle: 1, issued: 2, pending: 2, confirmed: 3, error: 2 }[status];
@@ -158,7 +161,8 @@ export default function Claim() {
                         </dd>
                       </dl>
                       <p className="text-xs subtle">
-                        Giao dịch này không cấp quyền chi tiêu token nào. Nếu ví hiển thị approve / setApprovalForAll — hãy từ chối.
+                        Ví gửi giao dịch chỉ trả phí gas — chứng nhận luôn được ghi cho <span className="mono">learner</span>. Giao dịch
+                        không cấp quyền chi tiêu token nào: nếu ví hiển thị approve / setApprovalForAll, hãy từ chối.
                       </p>
                     </div>
 
@@ -171,9 +175,13 @@ export default function Claim() {
 
                     {status !== "confirmed" && (
                       <div className="row">
-                        <Button variant="chain" icon={Blocks} onClick={handleSubmitOnchain} loading={status === "pending"}>
-                          {status === "pending" ? "Đang gửi giao dịch" : "Gửi lên blockchain"}
-                        </Button>
+                        {signer ? (
+                          <Button variant="chain" icon={Blocks} onClick={handleSubmitOnchain} loading={status === "pending"}>
+                            {status === "pending" ? "Đang gửi giao dịch" : "Gửi lên blockchain"}
+                          </Button>
+                        ) : (
+                          <ConnectButton label="Kết nối ví để gửi giao dịch" showBalance={false} />
+                        )}
                         {status === "error" && (
                           <Button variant="secondary" icon={Signature} onClick={handleRequestAttestation}>
                             Yêu cầu chữ ký mới

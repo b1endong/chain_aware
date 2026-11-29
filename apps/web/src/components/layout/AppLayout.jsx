@@ -1,9 +1,8 @@
 import { NavLink, Outlet } from "react-router-dom";
+import { ConnectButton } from "@rainbow-me/rainbowkit";
 import { Award, ChartColumn, FlaskConical, LayoutDashboard, LogOut, Wallet } from "lucide-react";
 import Logo from "./Logo";
 import Footer from "./Footer";
-import NetworkBadge from "../chain/NetworkBadge";
-import WalletChip from "../chain/WalletChip";
 import { initials } from "../../lib/format";
 import { mockUser } from "../../mocks/data";
 
@@ -44,8 +43,8 @@ export default function AppLayout() {
           </nav>
 
           <div className="header-actions">
-            <NetworkBadge />
-            <WalletChip address={user.wallet_address} />
+            {/* RainbowKit: kết nối / đổi / ngắt ví; tự hiện nút "Sai mạng" khi ví không ở CURRENT_CHAIN */}
+            <ConnectButton label="Kết nối ví" showBalance={false} accountStatus={{ smallScreen: "avatar", largeScreen: "address" }} />
             <div className="user-chip">
               <span className="avatar" title={`${user.username} · ${user.email}`} aria-hidden="true">
                 {initials(user.username)}
