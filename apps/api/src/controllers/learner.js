@@ -19,7 +19,7 @@ export function learnerController(db){
             ORDER BY m.id`, [req.user.id]
         ) 
 
-        res.json({module: rows})
+        res.json({modules: rows})
     }
 
     // Trả về nội dung câu hỏi và các lựa chọn của nó theo moduleId

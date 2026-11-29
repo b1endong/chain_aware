@@ -26,11 +26,9 @@ import { CHALLENGE_TTL_MIN } from "../constants/app";
 import { CURRENT_CHAIN, explorerAddressUrl } from "../constants/chain";
 import { useSigner } from "../hooks/useSigner";
 import { initials } from "../lib/format";
-import { mockChallenge, mockUser } from "../mocks/data";
 import { useOutletContext } from "react-router-dom";
 import { api } from "../lib/axios";
 import { useState } from "react";
-import { useEffect } from "react";
 import { getErrorMessage } from "../constants/errors";
 
 /**
