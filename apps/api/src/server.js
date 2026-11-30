@@ -1,6 +1,5 @@
 import express from "express";
 import helmet from "helmet";
-import cors from "cors";
 import cookieParser from "cookie-parser";
 import rateLimit from "express-rate-limit";
 import pg from "pg";
@@ -18,19 +17,15 @@ const db = new pg.Pool({
 });
 
 const app = express();
+app.set("trust proxy", 1); // khi deploy sau đúng 1 lớp proxy
 app.use(helmet());
-app.use(
-  cors({
-    origin: "http://localhost:5173", // chỉ cho phép web của bạn
-    credentials: true,               // cho phép gửi và nhận cookie
-  })
-);
 app.use(cookieParser());
-const limiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100, // limit each IP to 100 requests per windowMs
-});
-app.use(limiter);
+
+const MINUTE = 60 * 1000;
+const tooMany = { error: "too_many_requests" };
+app.use("/api", rateLimit({ windowMs: 15 * MINUTE, limit: 600, message: tooMany }));
+app.use("/api/auth/login", rateLimit({ windowMs: 15 * MINUTE, limit: 10, skipSuccessfulRequests: true, message: tooMany }));
+app.use("/api/auth/register", rateLimit({ windowMs: 60 * MINUTE, limit: 20, message: tooMany }));
 
 app.use(express.json());
 app.use("/api", authRouter(db), walletRouter(db), learnerRouter(db), adminRouter(db));

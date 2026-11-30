@@ -10,7 +10,6 @@ function jwtSecret() {
 
 // Đặt cookie phiên đăng nhập (8 giờ)
 export function setSession(res, user) {
-    console.log(user)
     const token = jwt.sign({ id: user.id, role: user.role }, jwtSecret(), { algorithm: "HS256", expiresIn: "8h" });
     res.cookie(COOKIE, token, {
         httpOnly: true,

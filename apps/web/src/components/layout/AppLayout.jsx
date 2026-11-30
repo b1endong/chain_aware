@@ -3,7 +3,6 @@ import { ConnectButton } from "@rainbow-me/rainbowkit";
 import {
   Award,
   ChartColumn,
-  FlaskConical,
   LayoutDashboard,
   LogOut,
   Wallet,
@@ -16,7 +15,6 @@ import { api } from "../../lib/axios";
 
 const NAV_ITEMS = [
   { to: "/dashboard", label: "Tổng quan", icon: LayoutDashboard },
-  { to: "/lab", label: "Thực hành", icon: FlaskConical },
   { to: "/certificate", label: "Chứng chỉ", icon: Award },
   { to: "/profile", label: "Ví & hồ sơ", icon: Wallet },
 ];

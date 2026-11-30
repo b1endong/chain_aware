@@ -20,7 +20,7 @@ export default function Certificate() {
   const [completeMask, setCompleteMask] = useState();
   const [tokenId, setTokenId] = useState(0);
   const [issuedAt, setIssuedAt] = useState(0)
-  // TODO: đọc qua readProvider (không cần kết nối ví) cho user.wallet_address:
+  // đọc qua readProvider (không cần kết nối ví) cho user.wallet_address:
   //       certificate.certificateOf(address), issuedAt(tokenId) & tracker.completeMask(address)
   
   useEffect(() => {
@@ -52,7 +52,7 @@ export default function Certificate() {
         const mask = await tracker.completeMask(user.wallet_address);
         const id = await certificate.certificateOf(user.wallet_address);
         const issued = await certificate.issuedAt(id)
-        setIssuedAt(issued);
+        setIssuedAt(Number(issued));
         setTokenId(Number(id));
         setCompleteMask(Number(mask));
       } catch (error) {
@@ -183,6 +183,11 @@ export default function Certificate() {
                 <span>Ai cũng có thể xác minh chứng chỉ trên explorer bằng địa chỉ ví của bạn.</span>
               </li>
             </ul>
+            {hasCertificate && (
+              <p className="text-sm mt-12">
+                <Link to={`/verify/${user.wallet_address}`}>Mở trang xác minh công khai →</Link>
+              </p>
+            )}
             <p className="text-sm mt-12">
               <Link to="/dashboard">Về trang tổng quan →</Link>
             </p>

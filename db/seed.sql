@@ -190,13 +190,6 @@ Khi gặp EIP-712, kiểm tra: **domain** (name, chainId, verifyingContract), **
 ## 4. Mô phỏng giao dịch
 Tính năng mô phỏng của ví hiển thị trước thay đổi số dư và quyền ("−1.000 CALT", "cấp approval"). Hữu ích nhưng **không đảm bảo 100%** – contract độc hại có thể hành xử khác khi phát hiện môi trường mô phỏng.
 
-## Thực hành (testnet)
-1. Gọi `faucet()` trên **ChainAware Lesson Token (CALT)** để nhận 1.000 CALT.
-2. `approve` cho contract **ApprovalSink** – contract này cố ý không có hàm di chuyển tài sản.
-3. Xem approval trong công cụ rà soát, sau đó **thu hồi** bằng `approve(sink, 0)`.
-
-Bài test `Drainer` trong repo minh hoạ điều kẻ tấn công thật làm được sau một approve không giới hạn: rút sạch số dư chỉ bằng một lệnh `transferFrom`.
-
 ## Checklist
 - [ ] Không approve unlimited cho dApp mới.
 - [ ] Từ chối `setApprovalForAll` khi chỉ "mint" hoặc "claim".

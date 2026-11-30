@@ -1286,158 +1286,6 @@
 }
 
 /* =========================================================================
-   LAB
-   ========================================================================= */
-.lab-step .card-body {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  height: 100%;
-}
-.lab-step-num {
-  align-self: flex-start;
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: var(--primary-soft);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--primary-text);
-}
-.lab-step-title {
-  font-size: 17px;
-}
-.lab-step-foot {
-  margin-top: auto;
-}
-.balance,
-.allowance {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  padding: 16px;
-  border-radius: var(--radius);
-  background: var(--surface-2);
-}
-.balance-value,
-.allowance-value {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  font-size: 28px;
-  font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-}
-.balance-value small,
-.allowance-value small {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-subtle);
-}
-.allowance.is-active {
-  background: var(--warning-soft);
-}
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 28px;
-  padding: 0 10px;
-  border: 1px solid var(--border-strong);
-  border-radius: 999px;
-  background: var(--surface);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-muted);
-  cursor: pointer;
-}
-.chip:hover {
-  background: var(--surface-2);
-  color: var(--text);
-}
-.chip-danger {
-  border-color: color-mix(in srgb, var(--danger) 40%, transparent);
-  color: var(--danger-text);
-}
-.chip-danger:hover {
-  background: var(--danger-soft);
-  color: var(--danger-text);
-}
-.sim {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 12px 14px;
-  border: 1px dashed var(--border-strong);
-  border-radius: var(--radius);
-  font-size: 13px;
-}
-.sim-title {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-subtle);
-}
-.sim-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  color: var(--text-muted);
-}
-.sim-row .mono {
-  color: var(--text);
-}
-.sim-row .warn {
-  font-weight: 600;
-  color: var(--warning-text);
-}
-.tx-list {
-  margin: 12px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.tx-list li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 20px;
-  border-top: 1px solid var(--border);
-}
-.tx-dot {
-  width: 10px;
-  height: 10px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: var(--text-subtle);
-}
-.tx-dot.tone-success {
-  background: var(--success);
-}
-.tx-dot.tone-warning {
-  background: var(--warning);
-}
-.tx-dot.tone-danger {
-  background: var(--danger);
-}
-.tx-hash {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12.5px;
-  color: var(--text-muted);
-}
-
-/* =========================================================================
    PROFILE
    ========================================================================= */
 .profile-grid {
@@ -1669,4 +1517,18 @@
 }
 .not-found .btn {
   margin-top: 12px;
+}
+
+/* ---------- Xác minh chứng chỉ ---------- */
+.verify {
+  max-width: 760px;
+}
+.verify-form {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.verify-form .field {
+  flex: 1 1 280px;
 }

@@ -107,16 +107,6 @@ export const mockChainState = {
   lastTxHash: "0x5c1e9a4b7d2f80e3c6a9b1d4f7e2a5c8b0d3f6e9a2c5b8d1f4e7a0c3b6d9f2e5",
 };
 
-// Phòng thực hành (TestToken.balanceOf / allowance(address ví đang kết nối, sink))
-export const mockLab = {
-  balance: "1000",
-  allowance: "100", // "unlimited" khi allowance = type(uint256).max
-  transactions: [
-    { hash: "0x9b2e4f6a8c1d3e5f7a9b0c2d4e6f8a1b3c5d7e9f0a2b4c6d8e1f3a5b7c9d0e2f4", action: "approve(ApprovalSink, 100)", detail: "Cấp quyền 100 CALT", time: "2 phút trước", tone: "warning" },
-    { hash: "0x1a3c5e7f9b2d4f6a8c0e2a4c6e8f1b3d5f7a9c1e3b5d7f9a2c4e6b8d0f2a4c6e8", action: "faucet()", detail: "+1.000 CALT", time: "5 phút trước", tone: "success" },
-  ],
-};
-
 // GET /api/admin/stats → { totals, modules }
 // LƯU Ý: cột `complete` là COUNT không ép ::int nên pg trả về chuỗi — nhớ Number() khi dùng.
 export const mockAdminStats = {

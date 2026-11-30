@@ -8,9 +8,6 @@ export const MODULE_COUNT = 3;
 export const ATTESTATION_TTL_MIN = 15;
 // Thời hạn thông điệp liên kết ví (wallet.js: expiredAt = now + 10 phút)
 export const CHALLENGE_TTL_MIN = 10;
-// TestToken.FAUCET_AMOUNT
-export const FAUCET_AMOUNT = 1000;
-export const TOKEN_SYMBOL = "CALT";
 
 // Trạng thái module trên giao diện (tính từ API + completeMask on-chain)
 export const MODULE_STATUS = {

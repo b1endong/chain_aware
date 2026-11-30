@@ -4,7 +4,6 @@ import {
   Award,
   Blocks,
   CircleCheck,
-  FlaskConical,
   Target,
   Wallet,
 } from "lucide-react";
@@ -88,9 +87,6 @@ export default function Dashboard() {
             nhận chứng chỉ Soulbound.
           </p>
         </div>
-        <Button to="/lab" variant="secondary" icon={FlaskConical}>
-          Phòng thực hành
-        </Button>
       </div>
 
       {!user.wallet_address && (

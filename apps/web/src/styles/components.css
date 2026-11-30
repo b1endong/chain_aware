@@ -365,12 +365,6 @@
 .input-wrap.has-addon .input {
   padding-right: 84px;
 }
-.input-suffix {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-subtle);
-  padding-right: 6px;
-}
 .field.has-error .input {
   border-color: var(--danger);
 }
@@ -511,12 +505,6 @@
   color: var(--text);
   white-space: pre-wrap;
   word-break: break-all;
-}
-/* Mã nguồn nhiều dòng: giữ nguyên thụt lề, cuộn ngang thay vì cắt chữ */
-.codeblock-code pre {
-  white-space: pre;
-  word-break: normal;
-  overflow-x: auto;
 }
 
 /* ---------- Key–value list ---------- */
@@ -695,6 +683,9 @@
 /* ---------- Table ---------- */
 .table-wrap {
   overflow-x: auto;
+}
+.card-header + .table-wrap {
+  margin-top: 14px;
 }
 .table {
   width: 100%;

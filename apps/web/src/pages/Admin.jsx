@@ -1,24 +1,67 @@
+import { useEffect, useState } from "react";
+import { useOutletContext } from "react-router-dom";
 import { BookOpen, CircleCheck, Percent, RotateCcw, Users } from "lucide-react";
-import { Button, Card, StatTile } from "../components/ui";
+import { Alert, Button, Card, StatTile } from "../components/ui";
 import HBarChart from "../components/admin/HBarChart";
 import { PASS_SCORE } from "../constants/app";
+import { getErrorMessage } from "../constants/errors";
+import { api } from "../lib/axios";
 import { formatNumber, moduleCode } from "../lib/format";
-import { mockAdminStats } from "../mocks/data";
 
 export default function Admin() {
-  // TODO: GET /api/admin/stats (requireAuth("admin")) → { totals: { users }, modules: [...] }
-  //       403 → hiển thị trang không có quyền
-  const { totals, modules: raw } = mockAdminStats;
-  const loading = false;
+  const { user } = useOutletContext();
+  const isAdmin = user.role === "admin";
+  const [stats, setStats] = useState(null); // { totals: { users }, modules: [...] }
+  const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [reloadKey, setReloadKey] = useState(0);
 
-  // `complete` có thể là chuỗi (COUNT không ép kiểu) → chuẩn hoá về số
+  useEffect(() => {
+    if (!isAdmin) return;
+    async function loadStats() {
+      try {
+        const { data } = await api.get("/admin/stats");
+        setStats(data);
+        setError(null);
+      } catch (err) {
+        setError(getErrorMessage(err.response?.data?.error));
+      } finally {
+        setLoading(false);
+      }
+    }
+    loadStats();
+  }, [isAdmin, reloadKey]);
+
+  function handleRefresh() {
+    setLoading(true);
+    setReloadKey((k) => k + 1);
+  }
+
+  // Server mới là nơi chặn thật (requireAuth("admin")); ở đây chỉ để không gọi API vô ích
+  if (!isAdmin) return <Alert tone="danger">{getErrorMessage("forbidden")}</Alert>;
+
+  if (!stats) {
+    if (!error) return <p className="muted">Đang tải số liệu…</p>;
+    return (
+      <Alert
+        tone="danger"
+        action={
+          <Button size="sm" variant="secondary" icon={RotateCcw} onClick={handleRefresh} loading={loading}>
+            Thử lại
+          </Button>
+        }
+      >
+        {error}
+      </Alert>
+    );
+  }
+
+  const { totals, modules: raw } = stats;
+  // `complete` là chuỗi (COUNT không ép kiểu) → chuẩn hoá về số
   const modules = raw.map((m) => ({ ...m, complete: Number(m.complete), enrolled: Number(m.enrolled) }));
   const totalEnrolled = modules.reduce((s, m) => s + m.enrolled, 0);
   const totalComplete = modules.reduce((s, m) => s + m.complete, 0);
   const overallPct = totalEnrolled ? Math.round((1000 * totalComplete) / totalEnrolled) / 10 : null;
-
-  // TODO: tải lại số liệu
-  function handleRefresh() {}
 
   const label = (m) => `${moduleCode(m.id)} · ${m.title}`;
 
@@ -34,6 +77,12 @@ export default function Admin() {
           Làm mới
         </Button>
       </div>
+
+      {error && (
+        <Alert tone="danger" className="mb-24">
+          {error} Số liệu bên dưới là của lần tải trước.
+        </Alert>
+      )}
 
       <div className="grid grid-4 mb-24">
         <StatTile icon={Users} label="Học viên" value={formatNumber(totals.users)} hint="Tài khoản vai trò user" />

@@ -14,6 +14,7 @@ export const API_ERRORS = {
   wallet_already_linked: "Ví này đã được liên kết với một tài khoản khác.",
   wallet_not_linked: "Bạn cần liên kết ví trước khi nhận chứng nhận.",
   quiz_not_passed: "Bạn cần đạt bài kiểm tra trước khi nhận chứng nhận.",
+  too_many_requests: "Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút.",
 };
 
 export const CONTRACT_ERRORS = {

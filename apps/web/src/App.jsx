@@ -11,18 +11,20 @@ import Quiz from "./pages/Quiz";
 import QuizResult from "./pages/QuizResult";
 import Claim from "./pages/Claim";
 import Certificate from "./pages/Certificate";
-import Lab from "./pages/Lab";
 import Profile from "./pages/Profile";
 import Admin from "./pages/Admin";
+import Verify from "./pages/Verify";
 import NotFound from "./pages/NotFound";
 
-// TODO: bọc các route trong AppLayout bằng guard đăng nhập (GET /api/me), /admin cần role "admin"
+// AppLayout chặn người chưa đăng nhập; trang Admin tự kiểm tra role. /verify là trang công khai.
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
         <Route element={<PublicLayout />}>
           <Route index element={<Landing />} />
+          <Route path="verify" element={<Verify />} />
+          <Route path="verify/:query" element={<Verify />} />
         </Route>
 
         <Route element={<AuthLayout />}>
@@ -38,7 +40,6 @@ export default function App() {
           <Route path="modules/:moduleId/result" element={<QuizResult />} />
           <Route path="modules/:moduleId/claim" element={<Claim />} />
           <Route path="certificate" element={<Certificate />} />
-          <Route path="lab" element={<Lab />} />
           <Route path="profile" element={<Profile />} />
           <Route path="admin" element={<Admin />} />
           <Route path="*" element={<NotFound />} />

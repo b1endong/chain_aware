@@ -1,6 +1,5 @@
 import {Wallet, randomBytes, toBigInt, verifyTypedData} from "ethers"
 import {pathToFileURL} from "node:url"
-process.loadEnvFile(new URL("../.env", import.meta.url))
 
 if (!process.env.ATTESTER_PRIVATE_KEY) {
     throw new Error("Thiếu ATTESTER_PRIVATE_KEY: chạy bằng `node --env-file=.env src/attestation.js` (từ thư mục apps/api)")
