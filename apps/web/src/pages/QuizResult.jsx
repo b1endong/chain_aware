@@ -1,21 +1,56 @@
-import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, BookOpen, Blocks, CircleCheck, CircleX, RotateCcw } from "lucide-react";
+import {
+  Link,
+  Navigate,
+  useLocation,
+  useNavigate,
+  useParams,
+} from "react-router-dom";
+import {
+  ArrowLeft,
+  BookOpen,
+  Blocks,
+  CircleCheck,
+  CircleX,
+  RotateCcw,
+} from "lucide-react";
 import { Badge, Button, Card, ProgressBar, ScoreRing } from "../components/ui";
 import ModuleStepper from "../components/module/ModuleStepper";
 import { PASS_SCORE, TOPIC_LABELS } from "../constants/app";
 import { moduleCode } from "../lib/format";
-import { mockGetModule, mockModules, mockQuestionLookup, mockQuizResult } from "../mocks/data";
+import {
+  mockGetModule,
+  mockModules,
+  mockQuestionLookup,
+  mockQuizResult,
+} from "../mocks/data";
+import { useEffect, useState } from "react";
+import { api } from "../lib/axios";
 
 export default function QuizResult() {
+  const navigate = useNavigate();
   const { moduleId } = useParams();
+  const { state } = useLocation();
+  const [modules, setModules] = useState([]);
+  console.log(state);
+  useEffect(() => {
+    async function getModules() {
+      try {
+        const { data } = await api.get("/modules");
+        setModules(data.modules);
+      } catch (error) {
+        console.log(error);
+      }
+    }
+    getModules();
+  }, []);
 
-  // TODO: kết quả lấy từ response của POST /api/modules/:moduleId/quiz
-  //       → { attemptId, score, passed, results: [{ question_id, topic, option_id, correct }] }
-  //       (truyền qua navigate state hoặc store). Nội dung câu hỏi lấy từ dữ liệu getModule đã tải ở trang Quiz.
-  const { module } = mockGetModule(moduleId);
-  const result = mockQuizResult(moduleId);
-  const lookup = mockQuestionLookup(moduleId);
-  const bestScore = Math.max(result.score, mockModules.find((m) => m.id === module.id)?.best_score ?? 0);
+  if (!state) return <Navigate to={`/modules/${moduleId}`} replace />;
+  const { module, result, questions } = state;
+
+  const bestScore = Math.max(
+    result.score,
+    modules.find((m) => m.id === module.id)?.best_score ?? 0,
+  );
 
   const correctCount = result.results.filter((r) => r.correct).length;
 
@@ -46,7 +81,9 @@ export default function QuizResult() {
 
       <div className="layout-aside mt-24">
         <div className="stack" style={{ "--gap": "24px" }}>
-          <section className={`card result-hero ${result.passed ? "is-passed" : "is-failed"}`}>
+          <section
+            className={`card result-hero ${result.passed ? "is-passed" : "is-failed"}`}
+          >
             <ScoreRing score={result.score} passed={result.passed} />
             <div className="result-hero-body">
               {result.passed ? (
@@ -58,7 +95,11 @@ export default function QuizResult() {
                   Chưa đạt
                 </Badge>
               )}
-              <h2>{result.passed ? "Chúc mừng, bạn đã vượt qua bài kiểm tra!" : "Chưa đạt lần này — thử lại nhé!"}</h2>
+              <h2>
+                {result.passed
+                  ? "Chúc mừng, bạn đã vượt qua bài kiểm tra!"
+                  : "Chưa đạt lần này — thử lại nhé!"}
+              </h2>
               <p className="muted">
                 {result.passed
                   ? "Bước tiếp theo: nhận chữ ký chứng nhận và ghi kết quả lên blockchain."
@@ -83,10 +124,18 @@ export default function QuizResult() {
               <div className="row">
                 {result.passed ? (
                   <>
-                    <Button to={`/modules/${module.id}/claim`} variant="chain" icon={Blocks}>
+                    <Button
+                      to={`/modules/${module.id}/claim`}
+                      variant="chain"
+                      icon={Blocks}
+                    >
                       Nhận chứng nhận on-chain
                     </Button>
-                    <Button to={`/modules/${module.id}/quiz`} variant="secondary" icon={RotateCcw}>
+                    <Button
+                      to={`/modules/${module.id}/quiz`}
+                      variant="secondary"
+                      icon={RotateCcw}
+                    >
                       Làm lại để cải thiện điểm
                     </Button>
                   </>
@@ -95,7 +144,11 @@ export default function QuizResult() {
                     <Button to={`/modules/${module.id}/quiz`} icon={RotateCcw}>
                       Làm lại bài kiểm tra
                     </Button>
-                    <Button to={`/modules/${module.id}`} variant="secondary" icon={BookOpen}>
+                    <Button
+                      to={`/modules/${module.id}`}
+                      variant="secondary"
+                      icon={BookOpen}
+                    >
                       Ôn lại bài học
                     </Button>
                   </>
@@ -104,20 +157,33 @@ export default function QuizResult() {
             </div>
           </section>
 
-          <Card title="Xem lại đáp án" subtitle={`${correctCount} đúng · ${result.results.length - correctCount} sai`} padded={false}>
+          <Card
+            title="Xem lại đáp án"
+            subtitle={`${correctCount} đúng · ${result.results.length - correctCount} sai`}
+            padded={false}
+          >
             <ol className="review">
               {result.results.map((r, i) => {
-                const q = lookup.get(r.question_id);
+                const q = questions.find((item) => item.id === r.question_id);
                 const picked = q?.options.find((o) => o.id === r.option_id);
                 return (
-                  <li key={r.question_id} className={`review-item ${r.correct ? "is-correct" : "is-wrong"}`}>
+                  <li
+                    key={r.question_id}
+                    className={`review-item ${r.correct ? "is-correct" : "is-wrong"}`}
+                  >
                     <span className="review-icon">
-                      {r.correct ? <CircleCheck size={20} aria-label="Đúng" /> : <CircleX size={20} aria-label="Sai" />}
+                      {r.correct ? (
+                        <CircleCheck size={20} aria-label="Đúng" />
+                      ) : (
+                        <CircleX size={20} aria-label="Sai" />
+                      )}
                     </span>
                     <div className="review-body">
                       <div className="review-meta">
                         <span>Câu {i + 1}</span>
-                        <span className="tag">{TOPIC_LABELS[r.topic] ?? r.topic}</span>
+                        <span className="tag">
+                          {TOPIC_LABELS[r.topic] ?? r.topic}
+                        </span>
                       </div>
                       <p className="review-prompt">{q?.prompt}</p>
                       <p className="review-answer">
@@ -125,7 +191,9 @@ export default function QuizResult() {
                         {picked ? picked.label : <em>Bỏ trống</em>}
                       </p>
                       {/* explanation hiện chưa có trong response API — hiển thị nếu backend bổ sung */}
-                      {q?.explanation && <p className="review-expl">{q.explanation}</p>}
+                      {q?.explanation && (
+                        <p className="review-expl">{q.explanation}</p>
+                      )}
                     </div>
                   </li>
                 );
@@ -151,7 +219,13 @@ export default function QuizResult() {
                       value={t.correct}
                       max={t.total}
                       size="sm"
-                      tone={ratio === 1 ? "success" : ratio < 0.5 ? "danger" : "primary"}
+                      tone={
+                        ratio === 1
+                          ? "success"
+                          : ratio < 0.5
+                            ? "danger"
+                            : "primary"
+                      }
                       label={TOPIC_LABELS[t.topic] ?? t.topic}
                     />
                   </li>

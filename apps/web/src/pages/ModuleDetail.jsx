@@ -1,28 +1,102 @@
 import { Link, useParams } from "react-router-dom";
-import { BookOpen, ChevronRight, CircleCheck, ListChecks, PenLine, Repeat, Target, Trophy } from "lucide-react";
+import {
+  BookOpen,
+  ChevronRight,
+  CircleCheck,
+  ListChecks,
+  PenLine,
+  Repeat,
+  Target,
+  Trophy,
+} from "lucide-react";
 import { Button, Card } from "../components/ui";
 import Markdown from "../components/Markdown";
 import ModuleStepper from "../components/module/ModuleStepper";
 import ModuleStatusBadge from "../components/module/ModuleStatusBadge";
 import { PASS_SCORE, STANDARD_LABELS } from "../constants/app";
-import { getMarkdownHeadings, getModuleStatus, moduleCode } from "../lib/format";
+import {
+  getMarkdownHeadings,
+  getModuleStatus,
+  moduleCode,
+} from "../lib/format";
 import { mockChainState, mockGetModule, mockModules } from "../mocks/data";
+import { useState, useEffect } from "react";
+import { api } from "../lib/axios";
+import { useOutletContext } from "react-router-dom";
+import { Contract } from "ethers";
+import { CONTRACTS } from "../constants/chain";
+import { ABI } from "../constants/abi";
+import { readProvider } from "../lib/ethers";
 
 export default function ModuleDetail() {
+  const { user } = useOutletContext();
   const { moduleId } = useParams();
+  const [module, setModule] = useState([]);
+  const [progress, setProgress] = useState(null);
+  const [questions, setQuestions] = useState([]);
+  const [enrolling, setEnrolling] = useState(false);
+  const [completeMask, setCompleteMask] = useState();
+  useEffect(() => {
+    async function load() {
+      try {
+        const [detail, list] = await Promise.all([
+          api.get(`/modules/${moduleId}`),
+          api.get("/modules"),
+        ]);
+        setModule(detail.data.module);
+        setQuestions(detail.data.questions);
+        setProgress(list.data.modules.find((m) => m.id === Number(moduleId)));
+        console.log(progress);
+      } catch (error) {
+        console.log(error);
+      }
+    }
+    load();
+  }, [moduleId]);
 
-  // TODO: GET /api/modules/:moduleId → { module, questions }  (cần API trả thêm body_md)
-  //       trạng thái (enrolled, best_score, passed) lấy từ GET /api/modules
-  const { module, questions } = mockGetModule(moduleId);
-  const progress = mockModules.find((m) => m.id === module.id);
-  const status = getModuleStatus(progress, mockChainState.completeMask);
+  useEffect(() => {
+    if (!user.wallet_address) return;
+    async function getChainState() {
+      try {
+        const tracker = new Contract(
+          CONTRACTS.tracker,
+          ABI.tracker,
+          readProvider,
+        );
+        const mask = await tracker.completeMask(user.wallet_address);
+        setCompleteMask(Number(mask));
+      } catch (error) {
+        console.log(error);
+      }
+    }
+    getChainState();
+  }, [user.wallet_address]);
+
+  if (!module || !progress) return <p>Đang tải...</p>;
+
+  const status = getModuleStatus(progress, completeMask);
   const headings = getMarkdownHeadings(module.body_md);
   const loading = false;
 
-  // TODO: POST /api/modules/:moduleId/enroll (204) rồi cập nhật trạng thái enrolled
-  function handleEnroll() {}
+  // /api/modules/:moduleId/enroll (204) rồi cập nhật trạng thái enrolled
+  async function handleEnroll() {
+    setEnrolling(true);
+    try {
+      await api.post(`/modules/${moduleId}/enroll`); 
+      setProgress((prev) => ({ ...prev, enrolled: true }));
+    } catch (error) {
+      console.log(error.response?.data?.error);
+    } finally {
+      setEnrolling(false);
+    }
+  }
 
-  const stepIndex = { not_started: 0, in_progress: progress.best_score != null ? 1 : 0, passed: 2, onchain: 4 }[status];
+  const stepIndex = {
+    not_started: 0,
+    in_progress: progress.best_score != null ? 1 : 0,
+    passed: 2,
+    onchain: 4,
+  }[status];
 
   return (
     <>
@@ -52,7 +126,8 @@ export default function ModuleDetail() {
             <div>
               <h3>Đã đọc xong bài học?</h3>
               <p className="muted text-sm">
-                Làm bài kiểm tra {questions.length} câu, đạt từ {PASS_SCORE} điểm để nhận chứng nhận.
+                Làm bài kiểm tra {questions.length} câu, đạt từ {PASS_SCORE}{" "}
+                điểm để nhận chứng nhận.
               </p>
             </div>
             <Button to={`/modules/${module.id}/quiz`} icon={PenLine}>
@@ -80,27 +155,40 @@ export default function ModuleDetail() {
                 <li>
                   <Trophy size={16} className="subtle" aria-hidden="true" />
                   <span>
-                    Điểm cao nhất của bạn: <strong>{progress.best_score ?? "—"}</strong>
+                    Điểm cao nhất của bạn:{" "}
+                    <strong>{progress.best_score ?? "—"}</strong>
                   </span>
                 </li>
               </ul>
 
               {progress.enrolled ? (
                 <Button to={`/modules/${module.id}/quiz`} block icon={PenLine}>
-                  {progress.best_score != null ? "Làm lại bài kiểm tra" : "Làm bài kiểm tra"}
+                  {progress.best_score != null
+                    ? "Làm lại bài kiểm tra"
+                    : "Làm bài kiểm tra"}
                 </Button>
               ) : (
-                <Button block icon={BookOpen} onClick={handleEnroll} loading={loading}>
+                <Button
+                  block
+                  icon={BookOpen}
+                  onClick={handleEnroll}
+                  loading={loading}
+                >
                   Ghi danh module này
                 </Button>
               )}
               {progress.enrolled && (
                 <p className="text-xs subtle row" style={{ "--gap": "6px" }}>
-                  <CircleCheck size={13} aria-hidden="true" /> Bạn đã ghi danh module này
+                  <CircleCheck size={13} aria-hidden="true" /> Bạn đã ghi danh
+                  module này
                 </p>
               )}
               {status === "passed" && (
-                <Button to={`/modules/${module.id}/claim`} variant="chain" block>
+                <Button
+                  to={`/modules/${module.id}/claim`}
+                  variant="chain"
+                  block
+                >
                   Nhận chứng nhận on-chain
                 </Button>
               )}
@@ -119,7 +207,10 @@ export default function ModuleDetail() {
             </Card>
           )}
 
-          <Card title="Tiêu chuẩn liên quan" subtitle="Control được bài học này đáp ứng">
+          <Card
+            title="Tiêu chuẩn liên quan"
+            subtitle="Control được bài học này đáp ứng"
+          >
             <ul className="standard-list compact">
               {[...module.iso27001, ...module.soc2].map((c) => (
                 <li key={c}>

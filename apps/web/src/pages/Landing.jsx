@@ -4,6 +4,8 @@ import StandardTags from "../components/module/StandardTags";
 import { MODULE_META, PASS_SCORE, ATTESTATION_TTL_MIN, STANDARD_LABELS } from "../constants/app";
 import { moduleCode } from "../lib/format";
 import { mockModules } from "../mocks/data";
+import { useState, useEffect } from "react";
+import { api } from "../lib/axios";
 
 const STEPS = [
   {
@@ -38,8 +40,20 @@ function uniqueControls(key) {
 }
 
 export default function Landing() {
-  // TODO: trang công khai — có thể lấy danh sách module từ API công khai nếu backend bổ sung
-  const modules = mockModules;
+
+  const [modules, setModules] = useState([])
+    useEffect(() => {
+      async function getModules() {
+        try {
+          const { data } = await api.get("/modules/info");
+          console.log(data)
+          setModules(data.modules);
+        } catch (error) {
+          console.log(error);
+        }
+      }
+      getModules();
+    }, []);
 
   return (
     <>
@@ -81,49 +95,6 @@ export default function Landing() {
                 <Check size={15} aria-hidden="true" /> ERC-5192 Soulbound
               </li>
             </ul>
-          </div>
-
-          {/* Thẻ minh hoạ tiến độ */}
-          <div className="hero-preview" aria-hidden="true">
-            <div className="hero-preview-head">
-              <span>Tiến độ học tập</span>
-              <span className="mono">2 / 3</span>
-            </div>
-            <div className="hero-preview-list">
-              {modules.map((m, i) => (
-                <div key={m.id} className={`hero-preview-row state-${i === 0 ? "chain" : i === 1 ? "passed" : "todo"}`}>
-                  <span className="hero-preview-num">{moduleCode(m.id)}</span>
-                  <span className="hero-preview-title">{m.title}</span>
-                  <span className="hero-preview-state">
-                    {i === 0 ? (
-                      <>
-                        <Blocks size={13} /> On-chain
-                      </>
-                    ) : i === 1 ? (
-                      <>
-                        <CircleCheck size={13} /> Đã đạt
-                      </>
-                    ) : (
-                      <>
-                        <Lock size={13} /> Chưa học
-                      </>
-                    )}
-                  </span>
-                </div>
-              ))}
-            </div>
-            <div className="hero-preview-cert">
-              <div className="hero-preview-seal">
-                <Award size={22} />
-              </div>
-              <div>
-                <div className="hero-preview-cert-title">Soulbound Certificate</div>
-                <div className="hero-preview-cert-sub mono">ACA · không thể chuyển nhượng</div>
-              </div>
-              <span className="hero-preview-lock">
-                <Lock size={14} />
-              </span>
-            </div>
           </div>
         </div>
       </section>

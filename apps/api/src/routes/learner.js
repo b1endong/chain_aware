@@ -5,7 +5,8 @@ import { learnerController } from "../controllers/learner.js"
 export function learnerRouter(db){
     const r = Router()
     const c = learnerController(db)
-
+    
+    r.get("/modules/info", c.getAllModules)
     r.get("/modules", requireAuth(), c.listModules)
     r.get("/modules/:moduleId", requireAuth(), c.getModule)
     r.post("/modules/:moduleId/enroll", requireAuth(), c.enroll)

@@ -4,9 +4,16 @@ import { signCompletion, toJson } from "../attestation.js"
 export function learnerController(db){
     
     // Liệt kê tất cả module cùng trạng thái hoạt động của học viên 
+    async function getAllModules(_req, res){
+        const {rows: modules} = await db.query(
+            `SELECT id, slug, title, body_md, iso27001, soc2 FROM modules`
+        )
+        if (!modules) return res.status(404).json({ error: "not_found" });
+        res.json({ modules });
+    }
+
     // (đã enroll vào module hay chưa, có điểm cao nhất chưa, đã passed module nào chưa)
     async function listModules(req, res) {
-        console.log(1)
         const { rows } = await db.query(
             `SELECT m.id, m.slug, m.title, m.iso27001, m.soc2,
                     (e.user_id IS NOT NULL) AS enrolled,
@@ -104,5 +111,5 @@ export function learnerController(db){
     } 
     
 
-    return {listModules, getModule, enroll, submitQuiz, createAttestation}
+    return {getAllModules, listModules, getModule, enroll, submitQuiz, createAttestation}
 }

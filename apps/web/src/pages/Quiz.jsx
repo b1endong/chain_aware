@@ -1,29 +1,58 @@
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Info, Send } from "lucide-react";
 import { Alert, Button, ProgressBar } from "../components/ui";
 import ModuleStepper from "../components/module/ModuleStepper";
 import { PASS_SCORE } from "../constants/app";
 import { moduleCode } from "../lib/format";
 import { mockGetModule } from "../mocks/data";
+import { useState, useEffect } from "react";
+import { api } from "../lib/axios";
+import { getErrorMessage } from "../constants/errors";
 
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
 
 export default function Quiz() {
+  const navigate = useNavigate()
   const { moduleId } = useParams();
+  const [module, setModule] = useState([]);
+  const [questions, setQuestions] = useState([]);
+  const [answers, setAnswers] = useState({});
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState(null);
+  useEffect(() => {
+    async function getModules() {
+      try {
+        const { data } = await api.get(`/modules/${moduleId}`);
+        setModule(data.module);
+        setQuestions(data.questions);
+      } catch (error) {
+        setError(getErrorMessage(error.response?.data?.error));
+      }
+    }
+    getModules();
+  }, []);
 
-  // TODO: GET /api/modules/:moduleId → { module, questions } (câu hỏi & lựa chọn đã được xáo trộn ở server)
-  const { module, questions } = mockGetModule(moduleId);
-
-  // TODO: state { [question_id]: option_id } — gắn onChange cho các radio bên dưới
-  const answers = {};
   const answeredCount = Object.keys(answers).length;
-  const submitting = false;
-  const error = null;
+  const payload = Object.entries(answers).map(([question_id, option_id]) => ({
+    question_id,
+    option_id,
+  }));
+  console.log(payload)
 
-  // TODO: POST /api/modules/:moduleId/quiz
-  //       body: { answers: [{ question_id, option_id }] } → điều hướng tới trang kết quả
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
+    setError(null);
+    setSubmitting(true);
+
+    try {
+      const {data} = await api.post(`/modules/${moduleId}/quiz`, {answers: payload})
+      navigate(`/modules/${moduleId}/result`, { state: { module, result: data, questions } })
+      console.log(data)
+    } catch (error) {
+      setError(getErrorMessage(error.response?.data?.error)); 
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -34,10 +63,13 @@ export default function Quiz() {
 
       <div className="page-header">
         <div>
-          <p className="eyebrow">Bài kiểm tra · Module {moduleCode(module.id)}</p>
+          <p className="eyebrow">
+            Bài kiểm tra · Module {moduleCode(module.id)}
+          </p>
           <h1 className="page-title">{module.title}</h1>
           <p className="page-subtitle">
-            {questions.length} câu hỏi · Mỗi câu chỉ có một đáp án đúng · Đạt từ {PASS_SCORE}/100 điểm. Câu bỏ trống được tính là sai.
+            {questions.length} câu hỏi · Mỗi câu chỉ có một đáp án đúng · Đạt từ{" "}
+            {PASS_SCORE}/100 điểm. Câu bỏ trống được tính là sai.
           </p>
         </div>
       </div>
@@ -46,11 +78,16 @@ export default function Quiz() {
 
       <form className="quiz mt-24" onSubmit={handleSubmit}>
         <Alert tone="info" icon={Info}>
-          Hãy đọc kỹ từng tình huống. Bạn có thể làm lại bao nhiêu lần tuỳ ý — hệ thống ghi nhận điểm cao nhất.
+          Hãy đọc kỹ từng tình huống. Bạn có thể làm lại bao nhiêu lần tuỳ ý —
+          hệ thống ghi nhận điểm cao nhất.
         </Alert>
 
         {questions.map((q, qi) => (
-          <fieldset key={q.id} className="card quiz-question" id={`q-${qi + 1}`}>
+          <fieldset
+            key={q.id}
+            className="card quiz-question"
+            id={`q-${qi + 1}`}
+          >
             <legend className="sr-only">Câu {qi + 1}</legend>
             <div className="quiz-q-head">
               <span className="quiz-q-num">
@@ -62,7 +99,15 @@ export default function Quiz() {
             <div className="options">
               {q.options.map((o, oi) => (
                 <label key={o.id} className="option">
-                  <input type="radio" name={q.id} value={o.id} defaultChecked={answers[q.id] === o.id} />
+                  <input
+                    type="radio"
+                    name={q.id}
+                    value={o.id}
+                    checked={answers[q.id] === o.id}
+                    onChange={() =>
+                      setAnswers((prev) => ({ ...prev, [q.id]: o.id }))
+                    }
+                  />
                   <span className="option-letter">{LETTERS[oi]}</span>
                   <span className="option-label">{o.label}</span>
                 </label>
@@ -79,13 +124,22 @@ export default function Quiz() {
               <span>
                 Đã trả lời <strong>{answeredCount}</strong>/{questions.length}
               </span>
-              <span className="subtle">{questions.length - answeredCount} câu còn trống</span>
+              <span className="subtle">
+                {questions.length - answeredCount} câu còn trống
+              </span>
             </div>
-            <ProgressBar value={answeredCount} max={questions.length} size="sm" label="Tiến độ trả lời" />
+            <ProgressBar
+              value={answeredCount}
+              max={questions.length}
+              size="sm"
+              label="Tiến độ trả lời"
+            />
           </div>
-          <Button type="submit" icon={Send} loading={submitting}>
-            Nộp bài
-          </Button>
+          {questions.length == answeredCount && (
+            <Button type="submit" icon={Send} loading={submitting}>
+              Nộp bài
+            </Button>
+          )}
         </div>
       </form>
     </>
