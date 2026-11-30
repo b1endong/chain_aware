@@ -19,4 +19,4 @@ deploy-local:
 	forge script $(SCRIPT) --rpc-url $(LOCAL_RPC) --account anvil-default --sender $(ANVIL_SENDER) --broadcast
 
 deploy-testnet:
-	forge script $(SCRIPT) --rpc-url $(TESTNET_RPC_URL) --account $(TESTNET_ACCOUNT) --sender $(TESTNET_DEPLOYER_ADDRESS) --broadcast --verify --etherscan-api-key $(ETHERSCAN_API_KEY)
+	forge script $(SCRIPT) --rpc-url $(TESTNET_RPC_URL) --account $(TESTNET_ACCOUNT) --sender $(TESTNET_DEPLOYER_ADDRESS) --broadcast --priority-gas-price 20gwei --with-gas-price 25gwei

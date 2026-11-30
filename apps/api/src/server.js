@@ -3,6 +3,7 @@ import helmet from "helmet";
 import cookieParser from "cookie-parser";
 import rateLimit from "express-rate-limit";
 import pg from "pg";
+import { fileURLToPath } from "node:url";
 import { authRouter } from "./routes/auth.js"
 import { walletRouter } from "./routes/wallet.js";
 import { learnerRouter } from "./routes/learner.js";
@@ -18,7 +19,15 @@ const db = new pg.Pool({
 
 const app = express();
 app.set("trust proxy", 1); // khi deploy sau đúng 1 lớp proxy
-app.use(helmet());
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      connectSrc: ["'self'", "https:", "wss:"],   // RPC, WalletConnect
+      imgSrc: ["'self'", "data:", "blob:", "https:"],
+      frameSrc: ["'self'", "https:"],
+    },
+  },
+}));
 app.use(cookieParser());
 
 const MINUTE = 60 * 1000;
@@ -29,6 +38,10 @@ app.use("/api/auth/register", rateLimit({ windowMs: 60 * MINUTE, limit: 20, mess
 
 app.use(express.json());
 app.use("/api", authRouter(db), walletRouter(db), learnerRouter(db), adminRouter(db));
+
+const dist = fileURLToPath(new URL("../../web/dist", import.meta.url));
+app.use(express.static(dist));
+app.get(/^(?!\/api).*/, (_req, res) => res.sendFile("index.html", { root: dist }));
 
 app.use((err, req, res, next) => {
   console.error(err);
