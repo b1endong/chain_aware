@@ -2,6 +2,8 @@
   "name": "web",
   "private": true,
   "version": "0.0.0",
+  "description": "Giao diện ChainAware: học, làm kiểm tra, ghi kết quả lên blockchain và nhận chứng chỉ Soulbound.",
+  "homepage": "https://chain-aware.onrender.com/",
   "type": "module",
   "scripts": {
     "dev": "vite",

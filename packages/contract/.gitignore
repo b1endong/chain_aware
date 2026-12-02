@@ -9,6 +9,7 @@ out/
 # Ignores development broadcast logs
 !/broadcast
 /broadcast/*/31337/
+/packages\contract\broadcast\Deploy.s.sol\202601
 /broadcast/**/dry-run/
 
 # Docs

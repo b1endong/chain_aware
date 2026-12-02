@@ -1,7 +1,7 @@
 {
   "name": "api",
   "version": "1.0.0",
-  "description": "",
+  "description": "API của ChainAware: đào tạo bảo mật Web3, ký chứng nhận EIP-712. Demo: https://chain-aware.onrender.com/",
   "type": "module",
   "main": "src/server.js",
   "scripts": {
@@ -9,7 +9,7 @@
     "start": "node src/server.js",
     "test": "vitest run"
   },
-  "homepage": "https://github.com/b1endong/chain_aware#readme",
+  "homepage": "https://chain-aware.onrender.com/",
   "bugs": {
     "url": "https://github.com/b1endong/chain_aware/issues"
   },
