@@ -49,7 +49,7 @@ export async function saveDocument(db, doc, chunks, vectors){
             await client.query(
                 `INSERT INTO document_chunks (document_id, position, heading, page_number, content, embedding)
                 VALUES ($1, $2, $3, $4, $5, $6)`,
-                [id, i, c.heading, c.pageNumber ?? null, c.content, JSON.stringify(vectors[i])]
+                [id, i, c.heading, c.page ?? null, c.content, JSON.stringify(vectors[i])]
             );
         }
 
@@ -65,7 +65,7 @@ export async function saveDocument(db, doc, chunks, vectors){
 export async function removeDocument(db, slugs) {
     if (slugs.length === 0) throw new Error("Danh sách tài liệu rỗng, kiểm tra lại đường dẫn");
     const {rowCount} = await db.query(
-        `DELETE FROM documents WHERE slug = ANY($1::text[])`,
+        `DELETE FROM documents WHERE slug <> ALL($1::text[])`,
         [slugs]
     );
 
@@ -79,7 +79,7 @@ export async function searchChunks(db, queryVector, limit = 5) {
             SELECT d.slug, d.source_type, d.module_id, d.title, 
                 dc.heading, dc.page_number, dc.content,
                 dc.embedding <=> $1::vector AS distance,
-                row_number() OVER (ORDER BY dc.embedding <=> $1::vector) AS rank_in_doc
+                row_number() OVER (PARTITION BY d.id ORDER BY dc.embedding <=> $1::vector) AS rank_in_doc
             FROM document_chunks dc
             JOIN documents d ON d.id = dc.document_id
         ) ranked

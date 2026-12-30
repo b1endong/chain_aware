@@ -1,4 +1,4 @@
-import {parseFormatter, chunkMarkdown} from "../rag/markdowns.js";
+import {parseFormatter, chunkMarkdown} from "../rag/markdown.js";
 import fs from "fs";
 
 const md = fs.readFileSync("content\\knowledge\\md\\address-poisoning.md", "utf-8");

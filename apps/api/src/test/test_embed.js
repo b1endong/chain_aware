@@ -1,6 +1,6 @@
 import { readPdf } from "../rag/pdf.js";
 import { readFile} from "node:fs/promises";
-import {parseFormatter, chunkMarkdown} from "../rag/markdowns.js";
+import {parseFormatter, chunkMarkdown} from "../rag/markdown.js";
 import fs from 'fs'
 import { embedDocs } from "../rag/embed.js";
 
