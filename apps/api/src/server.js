@@ -37,6 +37,10 @@ app.use("/api", rateLimit({ windowMs: 15 * MINUTE, limit: 600, message: tooMany 
 app.use("/api/auth/login", rateLimit({ windowMs: 15 * MINUTE, limit: 10, skipSuccessfulRequests: true, message: tooMany }));
 app.use("/api/auth/register", rateLimit({ windowMs: 60 * MINUTE, limit: 20, message: tooMany }));
 
+// Tài liệu gốc của chatbot, để link nguồn mở được đúng file. Mọi thứ trong thư mục này đều công khai
+const knowledge = fileURLToPath(new URL("../../../content/knowledge", import.meta.url));
+app.use("/api/knowledge", express.static(knowledge));
+
 app.use(express.json());
 app.use("/api", authRouter(db), walletRouter(db), learnerRouter(db), adminRouter(db), chatRouter(db));
 
