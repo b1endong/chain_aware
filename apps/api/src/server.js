@@ -8,6 +8,7 @@ import { authRouter } from "./routes/auth.js"
 import { walletRouter } from "./routes/wallet.js";
 import { learnerRouter } from "./routes/learner.js";
 import { adminRouter } from "./routes/admin.js";
+import { chatRouter } from "./routes/chat.js";
 
 if (!process.env.DATABASE_URL) {
   throw new Error("Thiếu DATABASE_URL trong .env");
@@ -37,7 +38,7 @@ app.use("/api/auth/login", rateLimit({ windowMs: 15 * MINUTE, limit: 10, skipSuc
 app.use("/api/auth/register", rateLimit({ windowMs: 60 * MINUTE, limit: 20, message: tooMany }));
 
 app.use(express.json());
-app.use("/api", authRouter(db), walletRouter(db), learnerRouter(db), adminRouter(db));
+app.use("/api", authRouter(db), walletRouter(db), learnerRouter(db), adminRouter(db), chatRouter(db));
 
 const dist = fileURLToPath(new URL("../../web/dist", import.meta.url));
 app.use(express.static(dist));
