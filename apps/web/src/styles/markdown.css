@@ -29,6 +29,14 @@
 .prose h3 {
   margin: 26px 0 10px;
   font-size: 16.5px;
+  scroll-margin-top: calc(var(--header-h) + 16px);
+}
+/* Header xuống 2-3 hàng trên màn hình hẹp (xem layout.css) nên chừa nhiều chỗ hơn khi nhảy tới mục */
+@media (max-width: 1024px) {
+  .prose h2,
+  .prose h3 {
+    scroll-margin-top: 150px;
+  }
 }
 .prose p {
   margin: 0 0 14px;

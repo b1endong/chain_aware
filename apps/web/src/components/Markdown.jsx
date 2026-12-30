@@ -18,6 +18,11 @@ export default function Markdown({ children, hideTitle = false, className = "" }
         {c}
       </h2>
     ),
+    h3: ({ node: _node, children: c, ...props }) => (
+      <h3 id={slugify(textOf(c))} {...props}>
+        {c}
+      </h3>
+    ),
     table: ({ node: _node, ...props }) => (
       <div className="prose-table">
         <table {...props} />

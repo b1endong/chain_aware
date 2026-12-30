@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import Logo from "./Logo";
 import Footer from "./Footer";
+import ChatWidget from "../chat/ChatWidget";
 import { initials } from "../../lib/format";
 import { useState, useEffect } from "react";
 import { api } from "../../lib/axios";
@@ -111,6 +112,7 @@ if (!user) return <p className="container">Đang tải...</p>;
       </main>
 
       <Footer />
+      <ChatWidget />
     </>
   );
 }

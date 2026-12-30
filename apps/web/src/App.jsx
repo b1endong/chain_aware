@@ -7,6 +7,7 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
 import ModuleDetail from "./pages/ModuleDetail";
+import DocReader from "./pages/DocReader";
 import Quiz from "./pages/Quiz";
 import QuizResult from "./pages/QuizResult";
 import Claim from "./pages/Claim";
@@ -39,6 +40,7 @@ export default function App() {
           <Route path="modules/:moduleId/quiz" element={<Quiz />} />
           <Route path="modules/:moduleId/result" element={<QuizResult />} />
           <Route path="modules/:moduleId/claim" element={<Claim />} />
+          <Route path="docs/:slug" element={<DocReader />} />
           <Route path="certificate" element={<Certificate />} />
           <Route path="profile" element={<Profile />} />
           <Route path="admin" element={<Admin />} />

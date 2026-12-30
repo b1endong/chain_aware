@@ -15,6 +15,10 @@ export const API_ERRORS = {
   wallet_not_linked: "Bạn cần liên kết ví trước khi nhận chứng nhận.",
   quiz_not_passed: "Bạn cần đạt bài kiểm tra trước khi nhận chứng nhận.",
   too_many_requests: "Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút.",
+  sensitive_content: "Tin nhắn có vẻ chứa seed phrase, private key hoặc mã giao dịch nên không được gửi tới AI.",
+  ai_quota: "Trợ lý AI đã hết lượt dùng. Hãy thử lại sau vài phút, hoặc ngày mai nếu vẫn lỗi.",
+  ai_timeout: "Trợ lý AI phản hồi quá lâu. Vui lòng thử lại.",
+  ai_unavailable: "Trợ lý AI đang gặp sự cố. Vui lòng thử lại sau.",
 };
 
 export const CONTRACT_ERRORS = {

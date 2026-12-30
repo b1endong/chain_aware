@@ -27,6 +27,7 @@ import { Contract } from "ethers";
 import { CONTRACTS } from "../constants/chain";
 import { ABI } from "../constants/abi";
 import { readProvider } from "../lib/ethers";
+import { useScrollToHash } from "../hooks/useScrollToHash";
 
 export default function ModuleDetail() {
   const { user } = useOutletContext();
@@ -71,6 +72,9 @@ export default function ModuleDetail() {
     }
     getChainState();
   }, [user.wallet_address]);
+
+  // Link nguồn trong khung chat trỏ tới một mục cụ thể của bài học
+  useScrollToHash(Boolean(progress) && module.id === Number(moduleId));
 
   if (!module || !progress) return <p>Đang tải...</p>;
 

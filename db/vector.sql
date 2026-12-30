@@ -5,7 +5,7 @@ CREATE TYPE doucument_source AS ENUM ('module', 'pdf', 'md');
 -- Mỗi dòng là một tài liệu, bao gồm: Bài học, PDF, Markdown
 CREATE TABLE documents (
     id                      uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    slug                    TEXT NOT NULL UNIQUE
+    slug                    TEXT NOT NULL UNIQUE,
     source_type             doucument_source NOT NULL,
     title                   TEXT NOT NULL,
     module_id               SMALLINT UNIQUE REFERENCES modules(id) ON DELETE CASCADE,
